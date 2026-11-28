@@ -84,3 +84,20 @@ and set `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, and `WEB_PUSH_SUBJECT` (a
 address or HTTPS URL) on the server. Keep the private key outside source control. Users then
 select **Enable notifications** on the price watch page. The app banner works without push setup.
 The production server must stay running for scheduled checks and push delivery.
+
+## Journal
+
+The journal page creates or edits today's daily update on imfeld.dev through the site's Micropub
+API. The server sends the requests, so the token never goes to the browser. Set a long-lived
+token with the `create` and `update` scopes:
+
+```sh
+MICROPUB_TOKEN=mp_...
+```
+
+Optional overrides: `MICROPUB_ENDPOINT` (default `https://micropub.imfeld.dev/micropub`),
+`MICROPUB_SITE_URL` (default `https://imfeld.dev`), and `MICROPUB_TIME_ZONE` (default
+`Pacific/Honolulu`, which must match the site's `SITE_TIME_ZONE`).
+
+A save replaces the day's text, tags and status. If the day changed on the server after the page
+loaded it (for example, a phone shortcut appended text), the save is refused. Reload and edit again.

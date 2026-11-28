@@ -13,6 +13,7 @@
     | "packages"
     | "filament"
     | "amazon"
+    | "journal"
     | "copy"
     | "check"
     | "trash"
@@ -48,6 +49,7 @@
     amazon: "M4 17c4.5 3.5 11.5 3.5 16 0M17 16l3 1-1 3M7 14V8a3 3 0 0 1 6 0v6m-6-3h6m4-5v8",
     upload: "M12 16V4m0 0L7 9m5-5 5 5M5 15v5h14v-5",
     close: "M6 6l12 12M18 6 6 18",
+    journal: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11M9 8h6",
   };
 </script>
 

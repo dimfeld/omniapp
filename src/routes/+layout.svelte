@@ -19,6 +19,7 @@
     { id: "url", label: "URL", path: "/url" },
     { id: "html", label: "HTML", path: "/html" },
     { id: "time", label: "Date & time", path: "/time" },
+    { id: "journal", label: "Journal", path: "/journal" },
   ];
   const mobilePrimary = tools.slice(0, 2);
   const mobileSecondary = tools.slice(2);
