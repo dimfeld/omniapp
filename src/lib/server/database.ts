@@ -103,6 +103,32 @@ const migrations: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 6,
+    name: "create_file_drops",
+    statements: [
+      `CREATE TABLE drop_folders (
+        id TEXT PRIMARY KEY,
+        name TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )`,
+      "CREATE INDEX drop_folders_updated ON drop_folders(updated_at)",
+      `CREATE TABLE drop_files (
+        id TEXT PRIMARY KEY,
+        folder_id TEXT NOT NULL REFERENCES drop_folders(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        size INTEGER NOT NULL CHECK (size >= 0),
+        received INTEGER NOT NULL DEFAULT 0 CHECK (received >= 0 AND received <= size),
+        mime_type TEXT NOT NULL DEFAULT '',
+        last_modified INTEGER,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        UNIQUE (folder_id, name)
+      )`,
+      "CREATE INDEX drop_files_folder ON drop_files(folder_id, created_at)",
+    ],
+  },
 ];
 
 export function migrateDatabase(database: Database, availableMigrations = migrations) {

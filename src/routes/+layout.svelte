@@ -8,6 +8,8 @@
   let { children } = $props();
 
   const tools: { id: IconName; label: string; path: string }[] = [
+    { id: "journal", label: "Journal", path: "/journal" },
+    { id: "drop", label: "File drop", path: "/drop" },
     { id: "packages", label: "Packages", path: "/packages" },
     { id: "filament", label: "Filament", path: "/filament" },
     { id: "json", label: "JSON", path: "/json" },
@@ -19,11 +21,10 @@
     { id: "url", label: "URL", path: "/url" },
     { id: "html", label: "HTML", path: "/html" },
     { id: "time", label: "Date & time", path: "/time" },
-    { id: "journal", label: "Journal", path: "/journal" },
   ];
   const mobilePrimary = tools.slice(0, 2);
   const mobileSecondary = tools.slice(2);
-  const defaultTool = tools.find((tool) => tool.id === "json") ?? tools[0];
+  const defaultTool = tools.find((tool) => tool.id === "journal") ?? tools[0];
   // Pages that are reachable by URL but not shown in the nav.
   const hiddenTools: typeof tools = [{ id: "amazon", label: "Price watch", path: "/amazon" }];
   type PriceAlert = { id: string; name: string; priceCents: number; asin: string };
@@ -85,7 +86,7 @@
 
 <div class="app">
   <nav class="rail" aria-label="Tools">
-    <a class="brand" href={`${base}/json`}>omni</a>
+    <a class="brand" href={`${base}/journal`}>omni</a>
     <div class="rail-tools">
       {#each tools as tool, index}
         <a

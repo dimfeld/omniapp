@@ -101,3 +101,29 @@ Optional overrides: `MICROPUB_ENDPOINT` (default `https://micropub.imfeld.dev/mi
 
 A save replaces the day's text, tags and status. If the day changed on the server after the page
 loaded it (for example, a phone shortcut appended text), the save is refused. Reload and edit again.
+
+## File drop
+
+The file drop page (`/drop`) moves files between computers. There is no authentication: anyone who
+can open the app can download and delete the files.
+
+- Drop files or directories on the page, pick them with the buttons, or paste files or text. Each
+  upload makes a new drop. Drop files on an existing drop (or use **Add**) to add them to it. A drop
+  with one file shows as that file, and it becomes a folder when you add more files.
+- Download a single file directly, or a folder as a zip archive. Directory paths stay in the zip.
+- File links end with the file name, so `curl -O <link>` and `wget <link>` work. Single byte ranges
+  are supported, so `curl -C -` can resume a download.
+- A drop expires a number of days after its last change (default 3). The clock button restarts
+  the time. The server deletes expired drops, and unfinished uploads with no new data for a day,
+  every hour.
+
+Settings:
+
+- `OMNI_DROP_PATH`: the directory for uploaded files (default `data/drops`).
+- `OMNI_DROP_TTL_DAYS`: the days a drop stays after its last change (default `3`).
+
+Uploads go in chunks, so an interrupted upload continues from the last byte the server has. Each
+chunk must fit in adapter-node's `BODY_SIZE_LIMIT`, which is 512K by default. The chunk size is the
+smaller of `BODY_SIZE_LIMIT` and 8 MB. `bun run start` runs the production build with
+`BODY_SIZE_LIMIT=16M` unless you set a different value. If a reverse proxy is in front of the app,
+also let it accept request bodies of at least 8 MB.
