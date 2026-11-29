@@ -96,8 +96,16 @@ MICROPUB_TOKEN=mp_...
 ```
 
 Optional overrides: `MICROPUB_ENDPOINT` (default `https://micropub.imfeld.dev/micropub`),
+`MICROPUB_MEDIA_ENDPOINT` (default `/media` on the same host as `MICROPUB_ENDPOINT`),
 `MICROPUB_SITE_URL` (default `https://imfeld.dev`), and `MICROPUB_TIME_ZONE` (default
 `Pacific/Honolulu`, which must match the site's `SITE_TIME_ZONE`).
+
+To add images, drop or paste them on the form, or use **Add image** (on a phone, this opens the
+photo library or the camera). Each image goes to the media endpoint through the server, and a
+Markdown image link goes into the text at the cursor. The `create` scope is enough for uploads.
+Before upload, the browser scales images down to 2560 px on the longest edge and encodes JPEG
+photos again, which removes metadata such as the GPS location. It converts other types, such as
+HEIC, to JPEG when it can read them. GIFs are sent unchanged.
 
 A save replaces the day's text, tags and status. If the day changed on the server after the page
 loaded it (for example, a phone shortcut appended text), the save is refused. Reload and edit again.

@@ -7,11 +7,13 @@ import {
   todayIn,
   type FetchFunction,
   type MicropubConfig,
+  uploadMedia,
 } from "./micropub";
 
 const config: MicropubConfig = {
   token: "mp_test",
   endpoint: "https://micropub.example/micropub",
+  mediaEndpoint: "https://micropub.example/media",
   siteUrl: "https://site.example",
   timeZone: "Pacific/Honolulu",
 };
@@ -192,5 +194,59 @@ describe("micropub journal", () => {
         ),
     ]);
     await expect(getJournal(config, fetchImpl, now)).rejects.toThrow("Needs update");
+  });
+});
+
+describe("micropub media", () => {
+  const photo = () => new File([new Uint8Array([1, 2, 3])], "photo.jpg", { type: "image/jpeg" });
+
+  it("uploads the file and returns the Location URL", async () => {
+    let sent: { url: string; auth: string | null; file: FormDataEntryValue | null } | undefined;
+    const fetchImpl: FetchFunction = async (input, init) => {
+      sent = {
+        url: input.toString(),
+        auth: new Headers(init?.headers).get("authorization"),
+        file: (init!.body as FormData).get("file"),
+      };
+      return new Response(null, {
+        status: 201,
+        headers: { location: "https://images.example/media/2026/11/abc-photo.jpg" },
+      });
+    };
+
+    await expect(uploadMedia(config, photo(), fetchImpl)).resolves.toBe(
+      "https://images.example/media/2026/11/abc-photo.jpg"
+    );
+    expect(sent?.url).toBe("https://micropub.example/media");
+    expect(sent?.auth).toBe("Bearer mp_test");
+    expect(sent?.file).toBeInstanceOf(File);
+    expect((sent!.file as File).name).toBe("photo.jpg");
+  });
+
+  it("resolves a relative Location against the media endpoint", async () => {
+    const fetchImpl: FetchFunction = async () =>
+      new Response(null, { status: 201, headers: { location: "/files/a.jpg" } });
+    await expect(uploadMedia(config, photo(), fetchImpl)).resolves.toBe(
+      "https://micropub.example/files/a.jpg"
+    );
+  });
+
+  it("refuses unsupported types before it sends a request", async () => {
+    const fetchImpl: FetchFunction = async () => {
+      throw new Error("Unexpected request");
+    };
+    const svg = new File(["<svg/>"], "a.svg", { type: "image/svg+xml" });
+    await expect(uploadMedia(config, svg, fetchImpl)).rejects.toThrow("Unsupported image type");
+  });
+
+  it("reports the server's error", async () => {
+    const fetchImpl: FetchFunction = async () =>
+      Response.json(
+        { error: "insufficient_scope", error_description: "Requires the media scope" },
+        { status: 403 }
+      );
+    const result = uploadMedia(config, photo(), fetchImpl);
+    await expect(result).rejects.toBeInstanceOf(MicropubError);
+    await expect(result).rejects.toThrow("Could not upload the image: Requires the media scope");
   });
 });

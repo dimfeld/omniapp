@@ -6,6 +6,7 @@ export type FetchFunction = (
 export type MicropubConfig = {
   token: string;
   endpoint: string;
+  mediaEndpoint: string;
   siteUrl: string;
   timeZone: string;
 };
@@ -49,9 +50,11 @@ export class MicropubError extends Error {
 export function micropubConfig(): MicropubConfig | null {
   const token = process.env.MICROPUB_TOKEN;
   if (!token) return null;
+  const endpoint = process.env.MICROPUB_ENDPOINT ?? "https://micropub.imfeld.dev/micropub";
   return {
     token,
-    endpoint: process.env.MICROPUB_ENDPOINT ?? "https://micropub.imfeld.dev/micropub",
+    endpoint,
+    mediaEndpoint: process.env.MICROPUB_MEDIA_ENDPOINT ?? new URL("/media", endpoint).toString(),
     siteUrl: (process.env.MICROPUB_SITE_URL ?? "https://imfeld.dev").replace(/\/+$/, ""),
     timeZone: process.env.MICROPUB_TIME_ZONE ?? "Pacific/Honolulu",
   };
@@ -209,4 +212,45 @@ export async function saveJournal(
   }
 
   return getJournal(config, fetchImpl, now);
+}
+
+/** The image types that the media endpoint accepts. SVG is not allowed. */
+export const MEDIA_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+]);
+
+/** The largest file that the media endpoint accepts. */
+export const MEDIA_MAX_SIZE = 25 * 1024 * 1024;
+
+/** Upload an image to the media endpoint and return its public URL. */
+export async function uploadMedia(
+  config: MicropubConfig,
+  file: File,
+  fetchImpl: FetchFunction = fetch
+): Promise<string> {
+  if (!MEDIA_TYPES.has(file.type)) {
+    throw new MicropubError(`Unsupported image type: ${file.type || "unknown"}`, 400);
+  }
+  if (file.size > MEDIA_MAX_SIZE) {
+    throw new MicropubError("The image is larger than 25 MB.", 413);
+  }
+
+  const form = new FormData();
+  form.append("file", file, file.name || "image");
+  const response = await fetchImpl(config.mediaEndpoint, {
+    method: "POST",
+    headers: { authorization: `Bearer ${config.token}`, accept: "application/json" },
+    body: form,
+  });
+  if (!response.ok) throw await errorFrom(response, "Could not upload the image");
+
+  const location = response.headers.get("location");
+  if (!location) {
+    throw new MicropubError("The media endpoint did not return the image URL.", 502);
+  }
+  return new URL(location, config.mediaEndpoint).toString();
 }
