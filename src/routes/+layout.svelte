@@ -22,8 +22,8 @@
     { id: "html", label: "HTML", path: "/html" },
     { id: "time", label: "Date & time", path: "/time" },
   ];
-  const mobilePrimary = tools.slice(0, 2);
-  const mobileSecondary = tools.slice(2);
+  const mobilePrimary = tools.slice(0, 3);
+  const mobileSecondary = tools.slice(3);
   const defaultTool = tools.find((tool) => tool.id === "journal") ?? tools[0];
   // Pages that are reachable by URL but not shown in the nav.
   const hiddenTools: typeof tools = [{ id: "amazon", label: "Price watch", path: "/amazon" }];
